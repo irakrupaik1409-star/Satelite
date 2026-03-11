@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Satellite Speed Ad</title>
+    <style>
+        :root {
+            --neon-cyan: #00f2ff;
+            --deep-space: #050508;
+            --gold: #ffcc00;
+        }
+
+        body {
+            margin: 0;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            overflow: hidden;
+        }
+
+        /* Контейнер телефона */
+        .phone {
+            width: 320px;
+            height: 640px;
+            background: var(--deep-space);
+            border: 10px solid #222;
+            border-radius: 40px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 50px rgba(0, 242, 255, 0.1);
+        }
+
+        /* Космічні зірки на фоні */
+        .stars {
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: url('https://www.transparenttextures.com/patterns/stardust.png');
+            opacity: 0.3;
+            animation: moveStars 100s linear infinite;
+        }
+
+        @keyframes moveStars {
+            from { transform: translate(0, 0); }
+            to { transform: translate(-50%, -50%); }
+        }
+
+        /* Сітка супутників */
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            padding: 20px;
+            position: relative;
+            z-index: 2;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .card img {
+            width: 80%;
+            filter: drop-shadow(0 0 5px var(--neon-cyan));
+        }
+
+        .card span {
+            display: block;
+            color: white;
+            font-size: 12px;
+            margin-top: 8px;
+            font-weight: bold;
+        }
+
+        .card:active { transform: scale(0.95); background: rgba(0, 242, 255, 0.1); }
+
+        /* Анімація підключення (Пульсація) */
+        .connection-anim {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            width: 150px;
+            height: 150px;
+            transition: 0.5s ease-out;
+            pointer-events: none;
+        }
+
+        .ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 2px solid var(--neon-cyan);
+            border-radius: 50%;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.5); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+
+        /* Спідтест */
+        .speedtest {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transform: translateY(100%);
+            transition: 0.6s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+            z-index: 3;
+        }
+
+        .gauge-container {
+            width: 240px;
+            height: 140px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .gauge-arc {
+            width: 220px;
+            height: 220px;
+            border: 8px solid rgba(255,255,255,0.1);
+            border-top: 8px solid var(--neon-cyan);
+            border-radius: 50%;
+            position: absolute;
+            top: 0;
+        }
+
+        .needle {
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(to right, transparent, #ff0055);
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform-origin: left center;
+            transform: rotate(0deg);
+            transition: 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+            box-shadow: 0 0 10px #ff0055;
+        }
+
+        .speed-val {
+            font-size: 50px;
+            color: white;
+            font-weight: 900;
+            margin-top: 20px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Велика кнопка без тексту */
+        .go-btn {
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, var(--neon-cyan), #0062ff);
+            border: none;
+            border-radius: 50%;
+            margin-top: 40px;
+            cursor: pointer;
+            box-shadow: 0 0 30px rgba(0, 242, 255, 0.6);
+            transition: 0.2s;
+        }
+
+        .go-btn:active { transform: scale(0.85); box-shadow: 0 0 10px var(--neon-cyan); }
+
+        /* Стани екранів */
+        .phone.connecting .grid { transform: scale(0.5); opacity: 0; }
+        .phone.connecting .connection-anim { transform: translate(-50%, -50%) scale(1); }
+        .phone.test-ready .speedtest { transform: translateY(0); }
+        
+        .shake { animation: shakeAnim 0.15s ease-in-out; }
+        @keyframes shakeAnim {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="phone" id="phoneBody">
+    <div class="stars"></div>
+
+    <div class="grid" id="mainGrid">
+        <div class="card" onclick="startConnecting()">
+            <img src="https://i.ibb.co/FGFZR8S/image.png" alt="Sat">
+            <span>50 Mbps</span>
+        </div>
+        <div class="card" onclick="startConnecting()">
+            <img src="https://i.ibb.co/FGFZR8S/image.png" alt="Sat">
+            <span>250 Mbps</span>
+        </div>
+        <div class="card" onclick="startConnecting()">
+            <img src="https://i.ibb.co/FGFZR8S/image.png" alt="Sat">
+            <span>800 Mbps</span>
+        </div>
+        <div class="card" style="border-color: var(--gold);" onclick="startConnecting()">
+            <img src="https://i.ibb.co/FGFZR8S/image.png" alt="Sat" style="filter: drop-shadow(0 0 10px var(--gold));">
+            <span style="color: var(--gold);">2.5 Gbps</span>
+        </div>
+    </div>
+
+    <div class="connection-anim">
+        <div class="ring"></div>
+        <div class="ring" style="animation-delay: 0.3s"></div>
+    </div>
+
+    <div class="speedtest">
+        <div class="gauge-container">
+            <div class="gauge-arc"></div>
+            <div class="needle" id="needle"></div>
+        </div>
+        <div class="speed-val" id="speedNum">0</div>
+        <button class="go-btn" onclick="runSpeedTest()"></button>
+    </div>
+</div>
+
+<script>
+    const phone = document.getElementById('phoneBody');
+    const needle = document.getElementById('needle');
+    const speedNum = document.getElementById('speedNum');
+
+    function startConnecting() {
+        phone.classList.add('connecting');
+        
+        // Через 1.5 секунди анімації перемикаємо на спідтест
+        setTimeout(() => {
+            phone.classList.remove('connecting');
+            phone.classList.add('test-ready');
+        }, 1500);
+    }
+
+    function runSpeedTest() {
+        // Стрілка миттєво летить вправо
+        needle.style.transform = 'rotate(180deg)';
+        
+        let current = 0;
+        const target = 2480;
+        const duration = 800; // мілісекунд
+        const start = performance.now();
+
+        // Анімація цифр
+        function update(now) {
+            const elapsed = now - start;
+            const progress = Math.min(elapsed / duration, 1);
+            
+            // Математика для "вибухового" зростання (Power out)
+            const easeOut = 1 - Math.pow(1 - progress, 3);
+            current = Math.floor(easeOut * target);
+            
+            speedNum.innerText = current;
+
+            if (progress < 1) {
+                requestAnimationFrame(update);
+            } else {
+                // Ефект удару в кінці
+                phone.classList.add('shake');
+                setTimeout(() => phone.classList.remove('shake'), 200);
+            }
+        }
+        requestAnimationFrame(update);
+    }
+</script>
+
+</body>
+</html>
